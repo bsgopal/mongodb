@@ -83,7 +83,38 @@ const handleStudentDelete = async (req, res) => {
 }
 
 //update password
-
+const handleStudentUpdatePassword = async (req, res) => {
+   
+    try {
+        if(req.body === undefined){
+            return res.status(400).json({ message: "Request body is missing"});
+        }
+        const emailId = req.user.id;
+        const password = req.cookies;
+        const { newPassword,confirmPassword } = req.body;
+        const student = await Student.findById(emailId);
+        if(!student){
+            return res.status(404).json({ message: "Student not found" });
+        }
+        if(!password){
+            return res.status(400).json({message:"password doesnt exist"})
+        }
+        
+        if (!isOldPasswordValid) {
+            return res.status(401).json({ message: "Invalid old password" });
+        }
+        if(newPassword !== confirmPassword){
+            return res.status(400).json({ message: "New password and confirm password does not match" });
+        }
+        const hashedNewPassword = await bcrypt.hash(newPassword, 10);
+        await Student.findByIdAndUpdate(emailId,{ password: hashedNewPassword });
+        return res.status(200).json({ message: "Password updated successfully" });
+    } catch (error) {
+        console.log(error);
+        return res.status(500).json({ message: "Internal server error", error: error.message });
+        
+    }
+}
 
 
 //send otp email
